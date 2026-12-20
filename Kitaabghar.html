@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<title>Kitaabghar</title>
+<meta name="claude:search" content="Kitaabghar is a books app that runs in the browser. You browse and search a small shelf of classic books, save favourites, and read them in a reader where pages turn like a real paper book. The app remembers the last page you read in each book. Similar to a simple Kindle or Goodreads style reading app.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:wght@400;600&family=Hind:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#F3F1FB;--ink:#231B3D;--muted:#625B80;--card:#fff;--accent:#5B3FD1;--onaccent:#fff;--line:#DDD8EE;--gold:#F2B233;--paper:#F5EEDC;--paperink:#1E1A16;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#15112A;--ink:#ECE8FA;--muted:#A9A2C8;--card:#211B40;--accent:#A78BFA;--onaccent:#1A1235;--line:#312A55;--gold:#F5C451}}
+:root[data-theme="dark"]{--bg:#15112A;--ink:#ECE8FA;--muted:#A9A2C8;--card:#211B40;--accent:#A78BFA;--onaccent:#1A1235;--line:#312A55;--gold:#F5C451}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Hind,system-ui,sans-serif;min-height:100vh}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+.app{max-width:520px;margin:0 auto;padding:16px 16px 88px}
+h1{font-family:Literata,Georgia,serif;font-size:28px;margin:4px 0 14px}
+h2{font-family:Literata,Georgia,serif;font-size:19px;margin:22px 0 10px}
+input[type=search]{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+input:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cont{display:flex;gap:14px;background:var(--card);border-radius:14px;padding:12px;margin-top:14px;cursor:pointer;border:1px solid var(--line);width:100%;text-align:left;color:inherit;font:inherit}
+.cont .cv{width:60px;height:84px;flex:none}
+.cont b{font-family:Literata,Georgia,serif}
+.bar{height:6px;background:var(--line);border-radius:3px;margin:8px 0 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.grid{display:flex;gap:14px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity}
+.grid.wrap{flex-wrap:wrap;overflow:visible;row-gap:18px}
+.grid.two{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;grid-auto-columns:128px;gap:18px 14px}
+.tile{flex:none;width:128px;scroll-snap-align:start;background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.cv{border-radius:4px 10px 10px 4px;color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;font-family:Literata,Georgia,serif;font-weight:600;box-shadow:inset 6px 0 0 rgba(0,0,0,.18)}
+.tile .cv{aspect-ratio:3/4;font-size:15px;margin-bottom:8px}
+.tile span{display:block;font-weight:600}.tile small{color:var(--muted)}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:8px;padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;flex:1;max-width:200px;padding:10px;border:0;border-radius:10px;background:none;color:var(--muted);font:inherit;font-weight:600;cursor:pointer}
+.tabs button.on{background:var(--bg);color:var(--accent)}
+.btn{padding:12px 18px;border-radius:12px;border:0;background:var(--accent);color:var(--onaccent);font:inherit;font-weight:600;cursor:pointer}
+.btn.alt{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.back{background:none;border:0;color:var(--accent);font:inherit;font-weight:600;padding:8px 0;cursor:pointer}
+.detail .cv{width:150px;height:210px;margin:8px auto 18px;font-size:20px}
+.detail p{color:var(--muted);line-height:1.6}
+.row{display:flex;gap:10px;margin-top:16px}.row .btn{flex:1}
+.empty{color:var(--muted);padding:24px 0}
+.avatar{width:84px;height:84px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;color:var(--accent);margin:8px 0 18px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:18px 0}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;color:var(--muted)}
+.stat b{display:block;font-family:Literata,Georgia,serif;font-size:26px;color:var(--ink)}
+.srow{display:flex;align-items:center;gap:10px}
+.srow input{flex:1;min-width:0;width:auto}
+.logo{flex:none;width:44px;height:44px;border-radius:12px;background:var(--accent);color:var(--onaccent);display:flex;align-items:center;justify-content:center}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px 0 2px}
+.chip{flex:none;padding:8px 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.chip.on{background:var(--accent);color:var(--onaccent);border-color:var(--accent)}
+body{background:radial-gradient(120% 55% at 50% -8%,color-mix(in srgb,var(--accent) 18%,transparent),transparent 65%),var(--bg);background-attachment:fixed}
+#home h1{font-size:34px;letter-spacing:-.01em}
+.tag{margin:-8px 0 16px;color:var(--muted)}
+h2{display:flex;align-items:center;gap:9px}
+h2::before{content:"";width:5px;height:20px;border-radius:3px;background:var(--gold)}
+.logo{box-shadow:0 6px 14px color-mix(in srgb,var(--accent) 38%,transparent)}
+input[type=search]{border-radius:14px;box-shadow:0 2px 10px color-mix(in srgb,var(--ink) 8%,transparent)}
+input[type=search]:focus{border-color:var(--accent)}
+.chip{font-weight:500;transition:transform .15s,background .2s}
+.chip:active{transform:scale(.94)}
+.chip.on{box-shadow:0 5px 12px color-mix(in srgb,var(--accent) 35%,transparent)}
+.cv{position:relative;overflow:hidden;box-shadow:inset 6px 0 0 rgba(0,0,0,.18),0 10px 18px color-mix(in srgb,var(--ink) 22%,transparent)}
+.cv::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.26),transparent 45%,rgba(0,0,0,.2));pointer-events:none}
+.tile{transition:transform .2s cubic-bezier(.3,1.5,.5,1)}
+.tile:hover{transform:translateY(-6px)}
+.tile:active{transform:scale(.96)}
+.cont{border-radius:18px;box-shadow:0 10px 24px color-mix(in srgb,var(--ink) 12%,transparent);transition:transform .2s}
+.cont:active{transform:scale(.98)}
+.bar{height:8px}
+.bar i{background:linear-gradient(90deg,var(--accent),var(--gold))}
+.tabs{border-radius:22px 22px 0 0;box-shadow:0 -8px 24px color-mix(in srgb,var(--ink) 10%,transparent)}
+.tabs button{transition:background .2s,transform .15s}
+.tabs button:active{transform:scale(.94)}
+.tabs button.on{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
+.btn{border-radius:14px;box-shadow:0 6px 14px color-mix(in srgb,var(--accent) 32%,transparent);transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.alt{box-shadow:none}
+#reader{background:#1D1838}
+@media (prefers-reduced-motion:reduce){.tile,.chip,.cont,.btn,.tabs button{transition:none}.tile:hover{transform:none}}
+.detail .cv{width:min(44vw,38vh,190px);height:auto;aspect-ratio:3/4.2;font-size:22px;margin:4px auto 14px}
+.detail h1{font-size:24px;margin-top:0}
+.acts{margin:14px 0 4px}
+.acts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0 4px}
+.act{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 4px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:13px;font-weight:500;cursor:pointer;transition:transform .15s,background .2s}
+.act:active{transform:scale(.93)}
+.act.on{background:color-mix(in srgb,var(--accent) 14%,transparent);border-color:var(--accent);color:var(--accent)}
+.act.on svg{fill:currentColor}
+#toast{position:fixed;left:50%;bottom:92px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:30;max-width:90vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.ctl .arr{width:54px;height:54px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;flex:none}
+.stage{position:relative;min-height:0;padding:8px 58px}
+.book{width:auto;height:100%;max-width:100%}
+.side{position:absolute;top:50%;margin-top:-23px;width:46px;height:46px;border-radius:50%;padding:0;display:flex;align-items:center;justify-content:center;z-index:5;background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.3);cursor:pointer;transition:transform .15s,opacity .2s}
+.side.l{left:6px}.side.r{right:6px}
+.side:active{transform:scale(.9)}
+.side[disabled]{opacity:.3}
+.stage{width:100%;max-width:480px;align-self:center;padding:8px 12px}
+.side{opacity:.7;background:rgba(35,27,61,.85);color:#fff;border:0;width:42px;height:42px;margin-top:-21px}
+.side.l{left:16px}.side.r{right:16px}
+.side{z-index:100}
+.side:hover,.side:focus-visible{opacity:1}
+.side[disabled]{opacity:.25}
+#reader{background:radial-gradient(120% 80% at 50% 35%,#3b2d63 0%,#1D1838 60%,#120F26 100%)}
+.book{border-radius:3px 9px 9px 3px;box-shadow:0 0 0 9px var(--cover,#5B3FD1),0 0 0 10px rgba(0,0,0,.35),0 30px 44px -4px rgba(0,0,0,.7)}
+.book::before{content:"";position:absolute;top:5px;bottom:2px;right:calc(-1 * var(--rs,8px));width:var(--rs,8px);background:repeating-linear-gradient(90deg,#f6f1e4 0 1px,#cbc3ad 1px 2px);border-radius:0 3px 3px 0;transition:width .6s,right .6s}
+.book::after{content:"";position:absolute;left:5px;right:0;bottom:-7px;height:7px;background:repeating-linear-gradient(0deg,#f6f1e4 0 1px,#cbc3ad 1px 2px);border-radius:0 0 3px 3px}
+.pg{background:linear-gradient(90deg,rgba(0,0,0,.05),transparent 8%),repeating-linear-gradient(0deg,rgba(90,70,30,.03) 0 1px,transparent 1px 3px),var(--paper);box-shadow:inset -10px 0 18px -12px rgba(0,0,0,.3),0 1px 3px rgba(0,0,0,.3)}
+.pg::before{width:36px;background:linear-gradient(90deg,rgba(0,0,0,.24),rgba(0,0,0,.07) 55%,transparent)}
+.pg::after{content:"";position:absolute;inset:0;background:linear-gradient(270deg,rgba(0,0,0,.22),transparent 40%);opacity:0;transition:opacity .8s;pointer-events:none}
+.pg.flipped::after{opacity:1}
+.pg p{text-align:justify;hyphens:auto;text-indent:1.4em;margin:0 0 4px}
+.pg p:first-of-type{text-indent:0}
+.pg h3{text-align:center;font-size:23px;letter-spacing:.02em;margin:10px 0 22px}
+.pg h3::after{content:"";display:block;width:44px;height:2px;background:currentColor;opacity:.35;margin:12px auto 0}
+.pg:first-child p:first-of-type::first-letter{float:left;font-size:3em;line-height:.9;padding:4px 7px 0 0;font-weight:600}
+.book::before{background:repeating-linear-gradient(90deg,#f3ead4 0 1px,#c9bc9b 1px 2px)}
+.book::after{background:repeating-linear-gradient(0deg,#f3ead4 0 1px,#c9bc9b 1px 2px)}
+.hide,#reader.hide{display:none}
+#reader{position:fixed;inset:0;background:#2a2f3d;z-index:20;display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+#reader .top{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;color:#fff}
+#reader .top .back{color:#fff}
+.stage{flex:1;display:flex;align-items:center;justify-content:center;perspective:1500px;padding:8px 16px}
+.book{position:relative;width:min(100%,440px);aspect-ratio:3/4.3;max-height:100%}
+.pg{position:absolute;inset:0;background:var(--paper);color:var(--paperink);border-radius:3px 8px 8px 3px;padding:30px 26px;transform-origin:left center;transition:transform .8s cubic-bezier(.4,.1,.2,1),opacity .3s .55s,filter .8s;box-shadow:0 6px 22px rgba(0,0,0,.35);overflow:hidden;font-family:Literata,Georgia,serif;line-height:1.75;font-size:16px;backface-visibility:hidden}
+.pg::before{content:"";position:absolute;inset:0 auto 0 0;width:26px;background:linear-gradient(90deg,rgba(0,0,0,.14),transparent)}
+.pg.flipped{transform:rotateY(-105deg);opacity:0;filter:brightness(.7);pointer-events:none}
+.pg h3{margin:0 0 14px;font-size:20px}.pg .no{position:absolute;bottom:14px;left:0;right:0;text-align:center;font-size:13px;opacity:.6}
+.pg p{margin:0 0 12px}
+.ctl{display:flex;align-items:center;gap:12px;padding:10px 16px 16px;color:#fff}
+.ctl .btn{padding:10px 16px}.ctl .btn[disabled]{opacity:.35}
+.ctl .mid{flex:1;text-align:center;font-size:14px}
+.ctl .bar{background:rgba(255,255,255,.2);margin:6px 0 0}
+@media (prefers-reduced-motion:reduce){.pg{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <section id="home">
+    <h1>Kitaabghar</h1><p class="tag">Aaj kaunsi kitaab padhoge?</p>
+    <div class="srow"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5.3 8.3 4.7 5 4.7v13c3.3 0 5.5.6 7 1.8 1.5-1.2 3.7-1.8 7-1.8v-13c-3.3 0-5.5.6-7 1.8z"/><path d="M12 6.5v13"/></svg></div><input id="q" type="search" placeholder="Kitaab ya lekhak ka naam likho" aria-label="Search"></div>
+    <div class="chips" id="chips"></div>
+    <div id="contWrap"></div>
+    <div id="readWrap" class="hide"><h2>Padhi gayi kitaabein</h2><div class="grid" id="readGrid"></div></div>
+    <div id="popWrap"><h2>Most Popular Books</h2><div class="grid two" id="popGrid"></div></div>
+    <h2 id="gridTitle">Saari kitaabein</h2>
+    <div class="grid wrap" id="grid"></div>
+    <p class="empty hide" id="none">Is naam ki koi kitaab nahi mili. Dusra naam try karo.</p>
+    
+  </section>
+  <section id="favs" class="hide">
+    <h1>Favourites</h1>
+    <div class="grid wrap" id="favGrid"></div>
+    <p class="empty hide" id="favNone">Abhi koi favourite nahi hai. Kitaab ke page par dil wala button dabao.</p>
+  </section>
+  <section id="account" class="hide"></section>
+  <section id="detail" class="detail hide"></section>
+</div>
+<div id="toast" role="status"></div>
+<nav class="tabs" id="tabs"><button class="on" data-v="home"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/></svg>Home</button><button data-v="favs"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>Favourites</button><button data-v="account"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>Account</button></nav>
+
+<div id="reader" class="hide">
+  <div class="top"><button class="back" id="rBack">Wapas</button><span id="rTitle"></span></div>
+  <div class="stage"><button class="side l" id="prev" aria-label="Pichhla page"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="book" id="book"></div><button class="side r" id="next" aria-label="Agla page"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="ctl"><div class="mid"><span id="pn"></span><div class="bar"><i id="pb" style="width:0"></i></div></div></div>
+</div>
+
+<script>
+const BOOKS=[
+{id:'godaan',t:'Godaan',a:'Premchand',c:'#8D4B2F',cat:'Novel'},
+{id:'gaban',t:'Gaban',a:'Premchand',c:'#2E6F6A',cat:'Novel'},
+{id:'nirmala',t:'Nirmala',a:'Premchand',c:'#4B5BA8',cat:'Novel'},
+{id:'pride',t:'Pride and Prejudice',a:'Jane Austen',c:'#A8456B',cat:'Novel'},
+{id:'sherlock',t:'Sherlock Holmes',a:'Arthur Conan Doyle',c:'#3E4C59',cat:'Detective'},
+{id:'frank',t:'Frankenstein',a:'Mary Shelley',c:'#6B4E9B',cat:'Classic'},
+{id:'dracula',t:'Dracula',a:'Bram Stoker',c:'#7A1F2B',cat:'Classic'},
+{id:'alice',t:'Alice in Wonderland',a:'Lewis Carroll',c:'#2F7DA8',cat:'Fantasy'},
+{id:'janeeyre',t:'Jane Eyre',a:'Charlotte Bronte',c:'#5C6B3A',cat:'Novel'},
+{id:'treasure',t:'Treasure Island',a:'R. L. Stevenson',c:'#B07A1E',cat:'Adventure'},
+{id:'greatexp',t:'Great Expectations',a:'Charles Dickens',c:'#4A5A6E',cat:'Novel'},
+{id:'gitanjali',t:'Gitanjali',a:'Rabindranath Tagore',c:'#C0562B',cat:'Kavita'},
+{id:'kahaniyan',t:'Premchand ki kahaniyan',a:'Premchand',c:'#7B5E3B',cat:'Kahani'},
+{id:'wuthering',t:'Wuthering Heights',a:'Emily Bronte',c:'#3B4F6B',cat:'Novel'},
+{id:'moby',t:'Moby Dick',a:'Herman Melville',c:'#1F5C73',cat:'Adventure'},
+{id:'littlew',t:'Little Women',a:'Louisa May Alcott',c:'#B5527A',cat:'Novel'},
+{id:'jungle',t:'The Jungle Book',a:'Rudyard Kipling',c:'#3F7A3A',cat:'Adventure'},
+{id:'crime',t:'Crime and Punishment',a:'Fyodor Dostoevsky',c:'#5A3A3A',cat:'Classic'},
+{id:'around',t:'Around the World in 80 Days',a:'Jules Verne',c:'#C48A1C',cat:'Adventure'},
+{id:'huck',t:'Huckleberry Finn',a:'Mark Twain',c:'#6E7F2E',cat:'Adventure'},
+{id:'twocities',t:'A Tale of Two Cities',a:'Charles Dickens',c:'#7A4A6B',cat:'Classic'},
+{id:'odyssey',t:'The Odyssey',a:'Homer',c:'#2C6A8F',cat:'Mahakavya'}];
+const POPULAR=['pride','sherlock','godaan','alice','dracula','janeeyre','frank','gitanjali','gaban','treasure','jungle','littlew','moby','crime','around','wuthering','greatexp','nirmala','kahaniyan','huck'];
+const SAMPLE=["Ye namuna paath hai. Asli kitaab ka text yahan aayega jab content jod diya jayega.","Subah ki halki roshni khidki se andar aa rahi thi aur ghar mein shanti thi.","Kitaab ka har page palatne par ek naya drishya saamne aata hai.","Padhne wale ko lagta hai jaise kahani uske saamne hi chal rahi ho.","Raat dhalti gayi aur kahani ek naye mod par pahunch gayi.","Is page par aap jahan tak padhoge, app use yaad rakhegi."];
+const CATS=['Sab',...new Set(BOOKS.map(b=>b.cat))];let cat='';
+const PAGES=14;
+let S={prog:{},fav:{},last:null};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem('kitaabghar')||'{}'))}catch(e){}
+function save(){try{localStorage.setItem('kitaabghar',JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+const bk=id=>BOOKS.find(b=>b.id===id);
+const pct=id=>Math.round(((S.prog[id]||0)+1)/PAGES*100);
+const cover=(b,s='')=>`<div class="cv" style="background:${b.c};${s}">${b.t}</div>`;
+const tile=b=>`<button class="tile" data-id="${b.id}">${cover(b)}<span>${b.t}</span><small>${b.a}</small></button>`;
+function view(n){['home','favs','account','detail'].forEach(v=>$(v).classList.toggle('hide',v!==n));
+ document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x.dataset.v===n||(n==='detail'&&x.dataset.v===prevTab)));window.scrollTo(0,0)}
+let prevTab='home';
+function renderHome(){
+ const q=$('q').value.trim().toLowerCase();
+ const list=BOOKS.filter(b=>(b.t+' '+b.a+' '+b.cat).toLowerCase().includes(q)&&(!cat||b.cat===cat));
+ $('grid').innerHTML=list.map(tile).join('');$('popGrid').innerHTML=POPULAR.map(bk).map(tile).join('');$('popWrap').classList.toggle('hide',!!(q||cat));
+ const rd=[...new Set((S.hist||[]).concat(Object.keys(S.prog)))].map(bk).filter(Boolean);
+ $('readGrid').innerHTML=rd.map(b=>`<button class="tile" data-id="${b.id}">${cover(b)}<span>${b.t}</span><small>${pct(b.id)}% padha</small></button>`).join('');$('readWrap').classList.toggle('hide',!rd.length||!!(q||cat));$('none').classList.toggle('hide',list.length>0);
+ $('gridTitle').textContent=q?'Search ke nateeje':(cat||'Saari kitaabein');
+ const l=S.last&&S.prog[S.last]!==undefined?bk(S.last):null;
+ $('contWrap').innerHTML=l&&!q&&!cat?`<button class="cont" data-id="${l.id}" data-read="1">${cover(l,'font-size:11px;padding:6px')}<div style="flex:1"><div>Padhna jaari rakho</div><b>${l.t}</b><div style="color:var(--muted)">${l.a}</div><div class="bar"><i style="width:${pct(l.id)}%"></i></div><small>Page ${S.prog[l.id]+1} / ${PAGES} (${pct(l.id)}%)</small></div></button>`:'';
+}
+function renderAccount(){const n=Object.keys(S.prog).length,f=BOOKS.filter(b=>S.fav[b.id]).length;
+ $('account').innerHTML=`<h1>Account</h1><div class="avatar"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></div><input id="nm" type="search" placeholder="Aapka naam likho" aria-label="Aapka naam" value="${(S.name||'').replace(/"/g,'&quot;')}"><div class="stats"><div class="stat"><b>${n}</b>Padhi gayi kitaabein</div><div class="stat"><b>${f}</b>Favourites</div></div><p class="empty">Login aur dusre phone par data sync baad mein jodenge. Abhi sab kuch isi browser mein save hai.</p>`;
+ $('nm').oninput=e=>{S.name=e.target.value;save()}}
+function renderFavs(){const list=BOOKS.filter(b=>S.fav[b.id]);$('favGrid').innerHTML=list.map(tile).join('');$('favNone').classList.toggle('hide',list.length>0)}
+const ic=p=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const THUMB='<path d="M7 11v9H4v-9z"/><path d="M7 11l4-8c1.5 0 2.5 1 2.2 2.6L12.8 9H19a2 2 0 0 1 2 2.3l-1.3 7A2 2 0 0 1 17.7 20H7"/>';
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2400)}
+function openDetail(id){const b=bk(id),started=S.prog[id]!==undefined;
+ $('detail').innerHTML=`<button class="back" id="dBack">Wapas</button>${cover(b)}<h1 style="text-align:center;margin-bottom:4px">${b.t}</h1><p style="text-align:center;margin:0">${b.a} &middot; ${b.cat}</p><div class="acts"><button class="act${S.fav[id]?' on':''}" id="aSave">${ic('<path d="M6 3h12v18l-6-4-6 4z"/>')}${S.fav[id]?'Saved':'Save'}</button><button class="act" id="aDl">${ic('<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M5 20h14"/>')}Download</button><button class="act${S.like&&S.like[id]===1?' on':''}" id="aLike">${ic(THUMB)}Like</button><button class="act${S.like&&S.like[id]===-1?' on':''}" id="aDis">${ic('<g transform="rotate(180 12 12)">'+THUMB+'</g>')}Dislike</button></div><p>Ye kitaab ka namuna page hai. Reader mein asli kitaab jaisa page palatkar padh sakte ho, aur app yaad rakhegi ki aap kahan tak padh chuke ho.</p><div class="row"><button class="btn" id="dRead">${started?'Padhna jaari rakho (page '+(S.prog[id]+1)+')':'Padhna shuru karo'}</button></div>`;
+ view('detail');$('dBack').onclick=()=>view(prevTab);$('dRead').onclick=()=>openReader(id);
+ $('aSave').onclick=()=>{S.fav[id]=!S.fav[id];save();renderFavs();openDetail(id);toast(S.fav[id]?'Favourites mein save ho gayi':'Favourites se hata di')};
+ $('aLike').onclick=()=>{S.like=S.like||{};S.like[id]=S.like[id]===1?0:1;save();openDetail(id)};
+ $('aDis').onclick=()=>{S.like=S.like||{};S.like[id]=S.like[id]===-1?0:-1;save();openDetail(id)};
+ $('aDl').onclick=async()=>{
+  let d=null;try{d=(typeof claude!=='undefined')?await claude.use('downloads'):null}catch(e){}
+  if(!d){toast('Download is jagah available nahi hai');return}
+  let t=b.t+' - '+b.a+'\n\n';for(let i=0;i<PAGES;i++){t+='Page '+(i+1)+'\n';for(let k=0;k<3;k++)t+=SAMPLE[(i*2+k)%SAMPLE.length]+'\n';t+='\n'}
+  try{await d.save({filename:b.id+'.txt',data:t});toast('Download ho gaya')}catch(e){if(!e||e.code!=='declined')toast('Download nahi ho paya')}}}
+let cur=null,pg=0,els=[];
+function openReader(id){cur=id;const b=bk(id);$('rTitle').textContent=b.t;$('book').style.setProperty('--cover',b.c);
+ els=[];$('book').innerHTML='';
+ for(let i=0;i<PAGES;i++){const d=document.createElement('div');d.className='pg';
+  let t='';for(let k=0;k<3;k++)t+='<p>'+SAMPLE[(i*2+k)%SAMPLE.length]+'</p>';
+  d.innerHTML=(i===0?`<h3>${b.t}</h3>`:'')+t+`<div class="no">${i+1}</div>`;$('book').appendChild(d);els.push(d)}
+ $('reader').classList.remove('hide');go(S.prog[id]||0,true)}
+function go(n,instant){n=Math.max(0,Math.min(PAGES-1,n));pg=n;
+ els.forEach((d,i)=>{if(instant)d.style.transition='none';d.classList.toggle('flipped',i<n);d.style.zIndex=i<n?i:PAGES-i;});
+ if(instant)requestAnimationFrame(()=>els.forEach(d=>d.style.transition=''));
+ $('book').style.setProperty('--rs',(2+(PAGES-1-n)/(PAGES-1)*8)+'px');
+ $('pn').textContent=`Page ${n+1} / ${PAGES} (${Math.round((n+1)/PAGES*100)}%)`;$('pb').style.width=((n+1)/PAGES*100)+'%';
+ $('prev').disabled=n===0;$('next').disabled=n===PAGES-1;
+ S.prog[cur]=n;S.last=cur;S.hist=[cur].concat((S.hist||[]).filter(x=>x!==cur));save()}
+function closeReader(){$('reader').classList.add('hide');renderHome();openDetail(cur)}
+$('next').onclick=()=>go(pg+1);$('prev').onclick=()=>go(pg-1);$('rBack').onclick=closeReader;
+document.addEventListener('keydown',e=>{if($('reader').classList.contains('hide'))return;if(e.key==='ArrowRight')go(pg+1);if(e.key==='ArrowLeft')go(pg-1);if(e.key==='Escape')closeReader()});
+let sx=null;const st=$('book');
+st.addEventListener('pointerdown',e=>sx=e.clientX);
+st.addEventListener('pointerup',e=>{if(sx===null)return;const dx=e.clientX-sx;sx=null;if(dx<-40)go(pg+1);else if(dx>40)go(pg-1);else{const r=st.getBoundingClientRect();go(e.clientX>r.left+r.width/2?pg+1:pg-1)}});
+document.body.addEventListener('click',e=>{const t=e.target.closest('[data-id]');if(!t)return;
+ if(t.dataset.read)openReader(t.dataset.id);else{prevTab=$('favs').classList.contains('hide')?'home':'favs';openDetail(t.dataset.id)}});
+document.querySelectorAll('#tabs button').forEach(x=>x.onclick=()=>{prevTab=x.dataset.v;if(prevTab==='favs')renderFavs();else if(prevTab==='account')renderAccount();else renderHome();view(prevTab)});
+$('q').oninput=renderHome;
+function renderChips(){$('chips').innerHTML=CATS.map(c=>`<button class="chip${(c==='Sab'?!cat:cat===c)?' on':''}" data-c="${c}">${c}</button>`).join('')}
+$('chips').onclick=e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c==='Sab'?'':b.dataset.c;renderChips();renderHome()};
+renderChips();
+renderHome();
+</script>
+</body>
+</html>
